@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GreenCart – E-Commerce Order System</title>
+    <meta
+      name="claude:search"
+      content="GreenCart is a dark green and off-white online shop simulator with three roles: customer, seller and admin. Customers browse products, use coupons, pay by wallet, card or cash on delivery, and track, cancel or return orders. Sellers manage stock; admins move orders forward. It mirrors a C++ object-oriented lab project."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛒%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #0e2a20;
+        --panel: #153a2c;
+        --panel2: #1c4938;
+        --line: #2d6350;
+        --ink: #f4f0e4;
+        --mute: #a9c4b4;
+        --card: #f4f0e4;
+        --cardink: #12301f;
+        --sage: #9cc5a8;
+        --bad: #e8a598;
+        color-scheme: dark;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e2a20;
+          --ink: #f4f0e4;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0e2a20;
+        --ink: #f4f0e4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 "Trebuchet MS",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        min-height: 100vh;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        background: var(--ink);
+        color: var(--cardink);
+        font-weight: 700;
+      }
+      button.ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      button.sm {
+        padding: 4px 10px;
+        font-size: 13px;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--sage);
+        outline-offset: 2px;
+      }
+      input,
+      select {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 11px;
+        width: 100%;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--mute);
+        margin: 10px 0 4px;
+      }
+      header {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 5;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 20px;
+        flex-wrap: wrap;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--panel);
+        z-index: 6;
+      }
+      .brand {
+        font:
+          700 22px Georgia,
+          serif;
+        margin-right: auto;
+      }
+      .pill {
+        background: var(--panel2);
+        border-radius: 99px;
+        padding: 4px 12px;
+        font-size: 13px;
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      nav button {
+        background: transparent;
+        color: var(--mute);
+        border: 1px solid var(--line);
+      }
+      nav button.on {
+        background: var(--ink);
+        color: var(--cardink);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 16px;
+      }
+      .prod {
+        background: var(--card);
+        color: var(--cardink);
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .art {
+        height: 110px;
+        display: grid;
+        place-items: center;
+        font-size: 54px;
+        background: linear-gradient(135deg, #cfe3d3, #9cc5a8);
+      }
+      .prod .b {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+      }
+      .prod h3 {
+        font-size: 17px;
+      }
+      .tag {
+        font-size: 12px;
+        color: #3d6b53;
+      }
+      .price {
+        font:
+          700 18px Georgia,
+          serif;
+        margin-top: auto;
+      }
+      .prod button {
+        background: var(--cardink);
+        color: var(--ink);
+        margin-top: 6px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 760px) {
+        .cols {
+          grid-template-columns: 1fr;
+        }
+      }
+      .tbl {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      th {
+        color: var(--mute);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .tot {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+      }
+      .tot.big {
+        font:
+          700 20px Georgia,
+          serif;
+        border-top: 1px solid var(--line);
+        margin-top: 6px;
+        padding-top: 8px;
+      }
+      .st {
+        border-radius: 99px;
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--sage);
+        color: var(--cardink);
+      }
+      .st.Cancelled,
+      .st.Returned {
+        background: var(--bad);
+      }
+      .tl {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .tl span {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 2px 8px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 28px;
+        align-items: center;
+        padding-top: 30px;
+      }
+      @media (max-width: 760px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+      }
+      .hero h1 {
+        font-size: clamp(32px, 6vw, 52px);
+        line-height: 1.1;
+      }
+      .hero p {
+        color: var(--mute);
+        max-width: 46ch;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .chips button {
+        background: var(--panel2);
+        color: var(--ink);
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .mute {
+        color: var(--mute);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--cardink);
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-weight: 700;
+        max-width: 90vw;
+        z-index: 9;
+      }
+      #toast.err {
+        background: var(--bad);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="toast" hidden></div>
+    <script>
+      /* ---------- helpers ---------- */
+      const R = (n) => Math.round(n * 100) / 100;
+      const M = (n) =>
+        "Rs. " +
+        R(n).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const fail = (msg) => {
+        throw new Error(msg);
+      };
+
+      /* ---------- Products (inheritance + polymorphism) ---------- */
+      class Product {
+        static next = 1;
+        constructor(name, price, stock, kg, icon) {
+          this.id = Product.next++;
+          this.name = name;
+          this.price = price;
+          this.stock = stock;
+          this.kg = kg;
+          this.icon = icon;
+          this.ratings = [];
+        }
+        get avg() {
+          return this.ratings.length
+            ? this.ratings.reduce((a, b) => a + b) / this.ratings.length
+            : 0;
+        }
+        expired() {
+          return false;
+        }
+      }
+      class Physical extends Product {
+        get type() {
+          return "Physical";
+        }
+        ship() {
+          return 100 + 50 * this.kg;
+        }
+        returnable() {
+          return true;
+        }
+        info() {
+          return "Returnable";
+        }
+      }
+      class Digital extends Product {
+        get type() {
+          return "Digital";
+        }
+        ship() {
+          return 0;
+        }
+        returnable() {
+          return false;
+        }
+        info() {
+          return "Instant download";
+        }
+      }
+      class Perishable extends Product {
+        constructor(n, p, s, kg, icon, exp) {
+          super(n, p, s, kg, icon);
+          this.exp = exp;
+        }
+        get type() {
+          return "Perishable";
+        }
+        ship() {
+          return 150 + 50 * this.kg;
+        }
+        returnable() {
+          return false;
+        }
+        info() {
+          return "Expires day " + this.exp;
+        }
+        expired(day) {
+          return day > this.exp;
+        }
+      }
+
+      /* ---------- Coupons ---------- */
+      class Coupon {
+        constructor(code, min, exp, uses) {
+          this.code = code;
+          this.min = min;
+          this.exp = exp;
+          this.uses = uses;
+        }
+        check(total, day) {
+          if (this.uses <= 0) fail(this.code + " has no uses left");
+          if (day > this.exp) fail(this.code + " has expired");
+          if (total < this.min)
+            fail("Cart must be at least " + M(this.min) + " for " + this.code);
+        }
+      }
+      class PctCoupon extends Coupon {
+        constructor(code, pct, ...r) {
+          super(code, ...r);
+          this.pct = pct;
+        }
+        off(t) {
+          return Math.min(R((t * this.pct) / 100), 5000);
+        }
+        get label() {
+          return this.pct + "% off (max Rs. 5,000)";
+        }
+      }
+      class FlatCoupon extends Coupon {
+        constructor(code, amt, ...r) {
+          super(code, ...r);
+          this.amt = amt;
+        }
+        off(t) {
+          return Math.min(this.amt, t);
+        }
+        get label() {
+          return M(this.amt) + " off";
+        }
+      }
+
+      /* ---------- Payments ---------- */
+      class Wallet {
+        constructor(user) {
+          this.user = user;
+          this.status = "Pending";
+          this.cb = 0;
+        }
+        get name() {
+          return "Wallet";
+        }
+        pay(a) {
+          if (this.user.wallet < a)
+            fail("Wallet has " + M(this.user.wallet) + ", you need " + M(a));
+          this.user.wallet = R(this.user.wallet - a);
+          this.status = "Paid";
+          if (a >= 5000) {
+            this.cb = R(a * 0.02);
+            this.user.wallet = R(this.user.wallet + this.cb);
+          }
+        }
+        refund(a) {
+          this.user.wallet = R(this.user.wallet + a - this.cb);
+          this.status = "Refunded";
+          return M(a - this.cb) + " refunded to your wallet";
+        }
+        delivered() {}
+      }
+      class Card {
+        constructor(num) {
+          this.num = num;
+          this.status = "Pending";
+        }
+        get name() {
+          return "Card";
+        }
+        pay(a) {
+          if (!/^\d{16}$/.test(this.num)) fail("Card number must be 16 digits");
+          if (a > 200000) fail("Amount is above the card limit of Rs. 200,000");
+          this.status = "Paid";
+        }
+        refund(a) {
+          this.status = "Refunded";
+          return M(a) + " will return to your card";
+        }
+        delivered() {}
+      }
+      class COD {
+        constructor() {
+          this.status = "Pending";
+          this.collected = false;
+        }
+        get name() {
+          return "Cash on Delivery";
+        }
+        pay(a) {
+          if (a > 50000) fail("Cash on delivery is limited to Rs. 50,000");
+          this.status = "Pay on delivery";
+        }
+        delivered() {
+          this.collected = true;
+          this.status = "Paid (cash collected)";
+        }
+        refund(a) {
+          this.status = "Refunded";
+          return this.collected
+            ? M(a) + " will be handed back in cash"
+            : "No refund needed, cash was not collected";
+        }
+      }
+
+      /* ---------- Order (composition: items live inside the order) ---------- */
+      const STEPS = ["Placed", "Confirmed", "Packed", "Shipped", "Delivered"];
+      class Order {
+        static next = 1001;
+        constructor(user, lines, coupon, day) {
+          this.id = Order.next++;
+          this.user = user;
+          this.day = day;
+          this.items = lines.map((l) => ({
+            p: l.p,
+            qty: l.qty,
+            price: l.p.price,
+          }));
+          this.sub = R(this.items.reduce((s, i) => s + i.price * i.qty, 0));
+          this.disc = coupon ? coupon.off(this.sub) : 0;
+          this.code = coupon ? coupon.code : "";
+          this.ship = R(this.items.reduce((s, i) => s + i.p.ship(), 0));
+          this.tax = R((this.sub - this.disc) * 0.05);
+          this.total = R(this.sub - this.disc + this.ship + this.tax);
+          this.status = "Placed";
+          this.hist = ["Day " + day + ": Placed"];
+          this.deliveredDay = -1;
+          this.pay = null;
+        }
+        log(day) {
+          this.hist.push("Day " + day + ": " + this.status);
+        }
+        advance(day) {
+          const i = STEPS.indexOf(this.status);
+          if (i < 0 || i === 4) fail("Order is already " + this.status);
+          this.status = STEPS[i + 1];
+          if (this.status === "Delivered") {
+            this.deliveredDay = day;
+            this.pay.delivered();
+          }
+          this.log(day);
+        }
+        restock() {
+          this.items.forEach((i) => (i.p.stock += i.qty));
+        }
+        cancel(day) {
+          if (
+            STEPS.indexOf(this.status) > 2 ||
+            this.status === "Cancelled" ||
+            this.status === "Returned"
+          )
+            fail("Only orders that are not shipped yet can be cancelled");
+          this.restock();
+          this.status = "Cancelled";
+          this.log(day);
+          return this.pay.refund(this.total);
+        }
+        giveBack(day) {
+          if (this.status !== "Delivered")
+            fail("Only delivered orders can be returned");
+          if (day - this.deliveredDay > 7)
+            fail("The 7-day return period is over");
+          const bad = this.items.find((i) => !i.p.returnable());
+          if (bad) fail(bad.p.name + " cannot be returned");
+          this.restock();
+          this.status = "Returned";
+          this.log(day);
+          return this.pay.refund(this.total);
+        }
+      }
+
+      /* ---------- Shop data ---------- */
+      const S = {
+        day: 1,
+        user: null,
+        tab: "shop",
+        q: "",
+        sort: "id",
+        co: { code: "", pay: "wallet", card: "" },
+        products: [],
+        users: [],
+        orders: [],
+        coupons: [],
+        log: [],
+        uid: 1,
+      };
+      const addUser = (name, pw, role, wallet = 0) => {
+        const u = { id: S.uid++, name, pw, role, wallet, cart: [] };
+        S.users.push(u);
+        return u;
+      };
+      const logE = (t) => S.log.push("Day " + S.day + ": " + t);
+
+      function seed() {
+        addUser("admin", "admin123", "Admin");
+        addUser("seller", "seller123", "Seller");
+        addUser("ali", "1234", "Customer", 100000);
+        const sara = addUser("sara", "1234", "Customer", 20000);
+        S.products.push(
+          new Physical("Gaming Laptop", 95000, 5, 2.2, "💻"),
+          new Physical("Wireless Headphones", 4500, 20, 0.3, "🎧"),
+          new Physical("Optical Mouse", 1200, 40, 0.1, "🖱️"),
+          new Physical("Smartphone", 65000, 8, 0.4, "📱"),
+          new Physical("Backpack", 3200, 15, 0.8, "🎒"),
+          new Digital("C++ Programming eBook", 800, 9999, 0, "📘"),
+          new Digital("Antivirus 1-Year Key", 1500, 9999, 0, "🛡️"),
+          new Perishable("Fresh Milk 1L", 250, 50, 1, "🥛", 5),
+          new Perishable("Chocolate Box", 900, 25, 0.5, "🍫", 60),
+        );
+        S.coupons.push(
+          new PctCoupon("SAVE10", 10, 2000, 60, 100),
+          new FlatCoupon("FLAT500", 500, 3000, 30, 100),
+          new FlatCoupon("OLD50", 50, 100, 0, 100),
+        );
+        const o = new Order(
+          sara,
+          [
+            { p: S.products[1], qty: 1 },
+            { p: S.products[2], qty: 1 },
+          ],
+          null,
+          1,
+        );
+        o.items.forEach((i) => (i.p.stock -= i.qty));
+        o.pay = new Card("4111111111111111");
+        o.pay.pay(o.total);
+        for (let i = 0; i < 4; i++) o.advance(1);
+        S.orders.push(o);
+      }
+
+      /* ---------- Actions ---------- */
+      let toastTimer;
+      function toast(msg, err) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = err ? "err" : "";
+        t.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (t.hidden = true), 3200);
+      }
+      const act = (fn) => {
+        try {
+          const m = fn();
+          if (m) toast(m);
+        } catch (e) {
+          toast(e.message, true);
+        }
+        render();
+      };
+      const val = (id) => document.getElementById(id).value.trim();
+      const num = (id) => {
+        const n = Number(val(id));
+        if (!Number.isFinite(n)) fail("Please enter valid numbers");
+        return n;
+      };
+      const me = () => S.user;
+
+      function previewCoupon(sub) {
+        if (!S.co.code) return { c: null };
+        const c = S.coupons.find(
+          (x) => x.code.toLowerCase() === S.co.code.toLowerCase(),
+        );
+        try {
+          if (!c) fail("Coupon '" + S.co.code + "' does not exist");
+          c.check(sub, S.day);
+          return { c };
+        } catch (e) {
+          return { c: null, err: e.message };
+        }
+      }
+
+      const A = {
+        login() {
+          act(() => {
+            const u = S.users.find(
+              (x) =>
+                x.name === val("lu") &&
+                x.pw === document.getElementById("lp").value,
+            );
+            if (!u) fail("Wrong username or password");
+            S.user = u;
+            S.tab =
+              u.role === "Customer"
+                ? "shop"
+                : u.role === "Seller"
+                  ? "stock"
+                  : "orders";
+          });
+        },
+        fill(n, p) {
+          document.getElementById("lu").value = n;
+          document.getElementById("lp").value = p;
+        },
+        register() {
+          act(() => {
+            const n = val("lu"),
+              p = document.getElementById("lp").value;
+            if (!n) fail("Choose a username");
+            if (p.length < 4) fail("Password needs at least 4 characters");
+            if (S.users.some((x) => x.name === n))
+              fail("Username already taken");
+            addUser(n, p, "Customer", 0);
+            logE("New customer: " + n);
+            return "Account created. You can log in now.";
+          });
+        },
+        logout() {
+          S.user = null;
+          S.co = { code: "", pay: "wallet", card: "" };
+          render();
+        },
+        tab(t) {
+          S.tab = t;
+          render();
+        },
+        search(v) {
+          S.q = v;
+          document.getElementById("grid").innerHTML = gridHtml();
+        },
+        sort(v) {
+          S.sort = v;
+          render();
+        },
+        add(id) {
+          act(() => {
+            const p = S.products.find((x) => x.id === id),
+              item = me().cart.find((x) => x.id === id),
+              have = item ? item.qty : 0;
+            if (p.expired(S.day)) fail(p.name + " has expired");
+            if (have + 1 > p.stock) fail("Not enough stock for " + p.name);
+            item ? item.qty++ : me().cart.push({ id, qty: 1 });
+            return p.name + " added to cart";
+          });
+        },
+        qty(id, d) {
+          act(() => {
+            const item = me().cart.find((x) => x.id === id),
+              p = S.products.find((x) => x.id === id);
+            if (item.qty + d > p.stock) fail("Not enough stock for " + p.name);
+            item.qty += d;
+            if (item.qty <= 0) me().cart = me().cart.filter((x) => x.id !== id);
+          });
+        },
+        coupon(v) {
+          S.co.code = v.trim();
+        },
+        payType(v) {
+          S.co.pay = v;
+          render();
+        },
+        card(v) {
+          S.co.card = v.trim();
+        },
+        apply() {
+          render();
+        },
+        checkout() {
+          act(() => {
+            const u = me();
+            if (!u.cart.length) fail("Your cart is empty");
+            const lines = u.cart.map((l) => ({
+              p: S.products.find((x) => x.id === l.id),
+              qty: l.qty,
+            }));
+            lines.forEach((l) => {
+              if (l.qty > l.p.stock) fail("Not enough stock for " + l.p.name);
+            });
+            const c = previewCoupon(
+              R(lines.reduce((s, l) => s + l.p.price * l.qty, 0)),
+            ).c;
+            const o = new Order(u, lines, c, S.day);
+            o.pay =
+              S.co.pay === "wallet"
+                ? new Wallet(u)
+                : S.co.pay === "card"
+                  ? new Card(S.co.card)
+                  : new COD();
+            o.pay.pay(o.total);
+            lines.forEach((l) => (l.p.stock -= l.qty));
+            if (c) c.uses--;
+            u.cart = [];
+            S.orders.push(o);
+            S.co.code = "";
+            logE(u.name + " placed order " + o.id);
+            S.tab = "orders";
+            return (
+              "Order #" +
+              o.id +
+              " placed" +
+              (o.pay.cb ? " – cashback " + M(o.pay.cb) : "")
+            );
+          });
+        },
+        cancel(id) {
+          act(() => {
+            const o = S.orders.find((x) => x.id === id);
+            const m = o.cancel(S.day);
+            logE(me().name + " cancelled order " + id);
+            return m;
+          });
+        },
+        giveBack(id) {
+          act(() => {
+            const o = S.orders.find((x) => x.id === id);
+            const m = o.giveBack(S.day);
+            logE(me().name + " returned order " + id);
+            return m;
+          });
+        },
+        rate(pid, v) {
+          act(() => {
+            S.products.find((x) => x.id === pid).ratings.push(Number(v));
+            return "Thanks for your rating";
+          });
+        },
+        topUp() {
+          act(() => {
+            const n = num("amt");
+            if (n <= 0) fail("Amount must be positive");
+            me().wallet = R(me().wallet + n);
+            return "Wallet topped up";
+          });
+        },
+        newProduct() {
+          act(() => {
+            const t = val("nt"),
+              n = val("nn"),
+              pr = num("np"),
+              st = num("ns"),
+              kg = num("nw") / 1000;
+            if (!n || pr <= 0 || st < 0)
+              fail("Name, price and stock are required");
+            const icons = { p: "📦", d: "💾", f: "🥫" };
+            const p =
+              t === "d"
+                ? new Digital(n, pr, 9999, 0, icons.d)
+                : t === "f"
+                  ? new Perishable(n, pr, st, kg, icons.f, num("ne"))
+                  : new Physical(n, pr, st, kg, icons.p);
+            S.products.push(p);
+            logE("Product added: " + n);
+            return n + " added with ID " + p.id;
+          });
+        },
+        restock(id) {
+          act(() => {
+            const p = S.products.find((x) => x.id === id);
+            p.stock += 10;
+            logE("Restocked " + p.name);
+            return p.name + " stock is now " + p.stock;
+          });
+        },
+        advance(id) {
+          act(() => {
+            const o = S.orders.find((x) => x.id === id);
+            o.advance(S.day);
+            logE("Order " + id + " is now " + o.status);
+          });
+        },
+        days() {
+          act(() => {
+            const n = num("dd");
+            if (n <= 0) fail("Days must be positive");
+            S.day += n;
+            return "It is now day " + S.day;
+          });
+        },
+        newCoupon() {
+          act(() => {
+            const code = val("cc"),
+              v = num("cv"),
+              m = num("cm"),
+              e = num("ce"),
+              u = num("cu");
+            if (!code || v <= 0 || u <= 0) fail("Invalid coupon details");
+            S.coupons.push(
+              val("ct") === "p"
+                ? new PctCoupon(code, v, m, e, u)
+                : new FlatCoupon(code, v, m, e, u),
+            );
+            logE("Coupon created: " + code);
+            return "Coupon created";
+          });
+        },
+      };
+
+      /* ---------- Views ---------- */
+      const stars = (p) =>
+        p.ratings.length
+          ? "★ " + p.avg.toFixed(1) + " (" + p.ratings.length + ")"
+          : "No ratings yet";
+
+      function gridHtml() {
+        let list = S.products.filter((p) =>
+          (p.name + " " + p.type).toLowerCase().includes(S.q.toLowerCase()),
+        );
+        if (S.sort === "rating") list = [...list].sort((a, b) => b.avg - a.avg);
+        if (S.sort === "price")
+          list = [...list].sort((a, b) => a.price - b.price);
+        if (!list.length)
+          return '<p class="mute">No products match your search.</p>';
+        return list
+          .map(
+            (
+              p,
+            ) => `<div class="prod"><div class="art">${p.icon}</div><div class="b">
+    <h3>${esc(p.name)}</h3><span class="tag">${p.type} · ${p.info()}</span>
+    <span class="tag">${stars(p)} · ${p.stock > 9000 ? "Always in stock" : p.stock + " in stock"}</span>
+    <span class="price">${M(p.price)}</span>
+    <button onclick="A.add(${p.id})" ${p.stock < 1 || p.expired(S.day) ? "disabled" : ""}>${p.expired(S.day) ? "Expired" : p.stock < 1 ? "Sold out" : "Add to cart"}</button></div></div>`,
+          )
+          .join("");
+      }
+
+      function shopView() {
+        return `<div class="row" style="margin-bottom:14px"><input style="max-width:320px" placeholder="Search products" value="${esc(S.q)}" oninput="A.search(this.value)">
+    <select style="max-width:200px" onchange="A.sort(this.value)"><option value="id">Newest first</option>
+    <option value="rating" ${S.sort === "rating" ? "selected" : ""}>Top rated</option><option value="price" ${S.sort === "price" ? "selected" : ""}>Lowest price</option></select></div>
+    <div class="grid" id="grid">${gridHtml()}</div>`;
+      }
+
+      function cartView() {
+        const u = me(),
+          lines = u.cart.map((l) => ({
+            p: S.products.find((x) => x.id === l.id),
+            qty: l.qty,
+          }));
+        if (!lines.length)
+          return '<div class="panel"><h3>Your cart is empty</h3><p class="mute">Pick something from the shop and it will show up here.</p></div>';
+        const sub = R(lines.reduce((s, l) => s + l.p.price * l.qty, 0)),
+          pc = previewCoupon(sub),
+          disc = pc.c ? pc.c.off(sub) : 0;
+        const ship = R(lines.reduce((s, l) => s + l.p.ship(), 0)),
+          tax = R((sub - disc) * 0.05),
+          total = R(sub - disc + ship + tax);
+        return `<div class="cols"><div class="panel"><h3>Cart</h3><div class="tbl"><table>
+    ${lines
+      .map(
+        (
+          l,
+        ) => `<tr><td>${l.p.icon} ${esc(l.p.name)}</td><td><button class="ghost sm" onclick="A.qty(${l.p.id},-1)">−</button> ${l.qty}
+      <button class="ghost sm" onclick="A.qty(${l.p.id},1)">+</button></td><td>${M(l.p.price * l.qty)}</td></tr>`,
+      )
+      .join("")}</table></div></div>
+    <div class="panel"><h3>Checkout</h3>
+    <label>Coupon code</label><div class="row" style="flex-wrap:nowrap"><input value="${esc(S.co.code)}" oninput="A.coupon(this.value)" placeholder="Try SAVE10"><button class="ghost" onclick="A.apply()">Apply</button></div>
+    ${pc.err ? `<div class="bad" style="font-size:13px">${esc(pc.err)}</div>` : pc.c ? `<div style="font-size:13px;color:var(--sage)">${pc.c.label} applied</div>` : ""}
+    <label>Payment</label><select onchange="A.payType(this.value)"><option value="wallet">Wallet (${M(u.wallet)})</option>
+      <option value="card" ${S.co.pay === "card" ? "selected" : ""}>Card</option><option value="cod" ${S.co.pay === "cod" ? "selected" : ""}>Cash on delivery</option></select>
+    ${S.co.pay === "card" ? `<label>Card number</label><input value="${esc(S.co.card)}" oninput="A.card(this.value)" maxlength="16" placeholder="16 digits">` : ""}
+    <div style="margin-top:14px"><div class="tot"><span>Subtotal</span><span>${M(sub)}</span></div>
+    ${disc ? `<div class="tot"><span>Discount</span><span>−${M(disc)}</span></div>` : ""}
+    <div class="tot"><span>Shipping</span><span>${M(ship)}</span></div><div class="tot"><span>Tax (5%)</span><span>${M(tax)}</span></div>
+    <div class="tot big"><span>Total</span><span>${M(total)}</span></div></div>
+    <button style="width:100%;margin-top:12px" onclick="A.checkout()">Place order</button></div></div>`;
+      }
+
+      function orderCard(o, admin) {
+        const mine = !admin;
+        return `<div class="panel"><div class="row"><h3>Order #${o.id}</h3><span class="st ${o.status}">${o.status}</span></div>
+    <p class="mute" style="margin:4px 0">${admin ? esc(o.user.name) + " · " : ""}${o.pay.name} (${o.pay.status})${o.code ? " · coupon " + o.code : ""}</p>
+    ${o.items
+      .map(
+        (
+          i,
+        ) => `<div class="tot"><span>${i.p.icon} ${esc(i.p.name)} × ${i.qty}</span><span>${M(i.price * i.qty)}
+      ${mine && o.status === "Delivered" ? `<select class="sm" style="width:auto;padding:2px" onchange="A.rate(${i.p.id},this.value)"><option value="">Rate</option>${[5, 4, 3, 2, 1].map((n) => `<option>${n}</option>`).join("")}</select>` : ""}</span></div>`,
+      )
+      .join("")}
+    <div class="tot"><span class="mute">Shipping ${M(o.ship)} · Tax ${M(o.tax)}${o.disc ? " · Discount −" + M(o.disc) : ""}</span><strong>${M(o.total)}</strong></div>
+    <div class="tl">${o.hist.map((h) => `<span>${h}</span>`).join("")}</div>
+    <div class="row" style="justify-content:flex-start">${
+      mine
+        ? `<button class="ghost sm" onclick="A.cancel(${o.id})">Cancel order</button><button class="ghost sm" onclick="A.giveBack(${o.id})">Return order</button>`
+        : `<button class="sm" onclick="A.advance(${o.id})" ${STEPS.indexOf(o.status) < 0 || o.status === "Delivered" ? "disabled" : ""}>Move to next step</button>`
+    }</div></div>`;
+      }
+
+      function ordersView() {
+        const mine = S.orders.filter((o) => o.user === me());
+        return mine.length
+          ? mine
+              .slice()
+              .reverse()
+              .map((o) => orderCard(o, false))
+              .join("")
+          : '<div class="panel"><h3>No orders yet</h3><p class="mute">Your placed orders and their tracking will appear here.</p></div>';
+      }
+
+      function walletView() {
+        return `<div class="panel" style="max-width:420px"><h3>Wallet balance</h3><p style="font:700 32px Georgia,serif;margin:6px 0">${M(me().wallet)}</p>
+    <p class="mute">Orders of Rs. 5,000 or more paid by wallet earn 2% cashback.</p>
+    <label>Amount to add (Rs.)</label><input id="amt" type="number" min="1" placeholder="5000"><button style="margin-top:10px" onclick="A.topUp()">Add money</button></div>`;
+      }
+
+      function stockView() {
+        return `<div class="panel tbl"><table><tr><th>ID</th><th>Product</th><th>Type</th><th>Price</th><th>Stock</th><th></th></tr>
+    ${S.products
+      .map(
+        (
+          p,
+        ) => `<tr><td>${p.id}</td><td>${p.icon} ${esc(p.name)}</td><td>${p.type}</td><td>${M(p.price)}</td>
+    <td class="${p.stock <= 5 ? "bad" : ""}">${p.stock > 9000 ? "∞" : p.stock}${p.stock <= 5 ? " (low)" : ""}</td>
+    <td>${p.type === "Digital" ? "" : `<button class="sm" onclick="A.restock(${p.id})">+10 units</button>`}</td></tr>`,
+      )
+      .join("")}</table></div>`;
+      }
+
+      function addView() {
+        return `<div class="panel" style="max-width:480px"><h3>Add a product</h3>
+    <label>Type</label><select id="nt"><option value="p">Physical</option><option value="d">Digital</option><option value="f">Perishable</option></select>
+    <label>Name</label><input id="nn"><label>Price (Rs.)</label><input id="np" type="number" min="1">
+    <label>Stock</label><input id="ns" type="number" min="0" value="10"><label>Weight (grams)</label><input id="nw" type="number" min="0" value="500">
+    <label>Expiry day (perishable only)</label><input id="ne" type="number" value="30"><button style="margin-top:12px" onclick="A.newProduct()">Add product</button></div>`;
+      }
+
+      function couponsView() {
+        return `<div class="cols"><div class="panel tbl"><table><tr><th>Code</th><th>Offer</th><th>Minimum</th><th>Valid till</th><th>Uses left</th></tr>
+    ${S.coupons.map((c) => `<tr><td>${esc(c.code)}</td><td>${c.label}</td><td>${M(c.min)}</td><td>Day ${c.exp}</td><td>${c.uses}</td></tr>`).join("")}</table></div>
+    <div class="panel"><h3>New coupon</h3><label>Type</label><select id="ct"><option value="p">Percentage</option><option value="f">Flat amount</option></select>
+    <label>Code</label><input id="cc"><label>Value</label><input id="cv" type="number" min="1"><label>Minimum cart (Rs.)</label><input id="cm" type="number" value="0">
+    <label>Last valid day</label><input id="ce" type="number" value="60"><label>Max uses</label><input id="cu" type="number" value="50">
+    <button style="margin-top:12px" onclick="A.newCoupon()">Create coupon</button></div></div>`;
+      }
+
+      function systemView() {
+        return `<div class="cols"><div class="panel"><h3>Activity log</h3>${S.log.length ? S.log.map((l) => `<div class="tot"><span>${esc(l)}</span></div>`).join("") : '<p class="mute">Nothing recorded yet.</p>'}</div>
+    <div><div class="panel"><h3>Statistics</h3><div class="tot"><span>Products</span><span>${S.products.length}</span></div>
+    <div class="tot"><span>Users</span><span>${S.users.length}</span></div><div class="tot"><span>Orders</span><span>${S.orders.length}</span></div>
+    <div class="tot"><span>Current day</span><span>${S.day}</span></div></div>
+    <div class="panel"><h3>Move the calendar</h3><label>Days forward</label><input id="dd" type="number" min="1" value="1">
+    <button style="margin-top:10px" onclick="A.days()">Advance days</button></div></div></div>`;
+      }
+
+      function usersView() {
+        return `<div class="panel tbl"><table><tr><th>ID</th><th>Name</th><th>Role</th></tr>${S.users.map((u) => `<tr><td>${u.id}</td><td>${esc(u.name)}</td><td>${u.role}</td></tr>`).join("")}</table></div>`;
+      }
+
+      const TABS = {
+        Customer: [
+          ["shop", "Shop", shopView],
+          ["cart", "Cart", cartView],
+          ["orders", "My orders", ordersView],
+          ["wallet", "Wallet", walletView],
+        ],
+        Seller: [
+          ["stock", "Products", stockView],
+          ["add", "Add product", addView],
+        ],
+        Admin: [
+          [
+            "orders",
+            "All orders",
+            () =>
+              S.orders.length
+                ? S.orders
+                    .slice()
+                    .reverse()
+                    .map((o) => orderCard(o, true))
+                    .join("")
+                : '<p class="mute">No orders yet.</p>',
+          ],
+          ["coupons", "Coupons", couponsView],
+          ["users", "Users", usersView],
+          ["system", "System", systemView],
+        ],
+      };
+
+      function loginView() {
+        return `<main><div class="hero"><div><h1>Shop, track and manage orders in one green place.</h1>
+    <p>GreenCart is the graphical front end of our OOP lab project. Log in as a customer, seller or admin and try the whole order flow.</p>
+    <div class="chips"><button onclick="A.fill('ali','1234')">Customer: ali</button><button onclick="A.fill('sara','1234')">Customer: sara</button>
+    <button onclick="A.fill('seller','seller123')">Seller</button><button onclick="A.fill('admin','admin123')">Admin</button></div></div>
+    <div class="panel"><h3>Log in</h3><label>Username</label><input id="lu" autocomplete="off"><label>Password</label><input id="lp" type="password">
+    <div class="row" style="justify-content:flex-start;margin-top:14px"><button onclick="A.login()">Log in</button><button class="ghost" onclick="A.register()">Register as customer</button></div></div></div></main>`;
+      }
+
+      function render() {
+        const u = me(),
+          app = document.getElementById("app");
+        if (!u) {
+          app.innerHTML =
+            `<header><span class="brand">🛒 GreenCart</span><span class="pill">Day ${S.day}</span></header>` +
+            loginView();
+          return;
+        }
+        const tabs = TABS[u.role],
+          cur = tabs.find((t) => t[0] === S.tab) || tabs[0];
+        app.innerHTML = `<header><span class="brand">🛒 GreenCart</span><span class="pill">Day ${S.day}</span><span class="pill">${esc(u.name)} · ${u.role}</span>
+    ${u.role === "Customer" ? `<span class="pill">Wallet ${M(u.wallet)}</span>` : ""}<button class="ghost sm" onclick="A.logout()">Log out</button></header>
+    <main><nav>${tabs.map((t) => `<button class="${t === cur ? "on" : ""}" onclick="A.tab('${t[0]}')">${t[1]}${t[0] === "cart" && u.cart.length ? " (" + u.cart.reduce((s, l) => s + l.qty, 0) + ")" : ""}</button>`).join("")}</nav>${cur[2]()}</main>`;
+      }
+
+      seed();
+      render();
+    </script>
+  </body>
+</html>
